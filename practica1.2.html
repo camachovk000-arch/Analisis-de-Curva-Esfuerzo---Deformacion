@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reporte Interactivo - Brandon Camacho</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root { --primary: #2c3e50; --secondary: #34495e; --accent: #3498db; --result-orange: #e67e22; --bg: #f4f7f6; --text: #333; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.6; color: var(--text); background: var(--bg); margin: 0; padding: 20px; }
+        
+        .container { 
+            max-width: 1100px; margin: auto; background: white; padding: 40px; 
+            border-radius: 8px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); 
+            border-top: 8px solid var(--primary);
+        }
+
+        .header-report {
+            display: flex; justify-content: space-between; align-items: flex-start;
+            border-bottom: 2px solid #eee; padding-bottom: 20px; margin-bottom: 30px;
+        }
+
+        .qr-placeholder {
+            width: 100px; height: 100px; background: #f8f9fa; border: 1px solid #ddd;
+            display: flex; align-items: center; justify-content: center;
+            text-align: center; font-size: 10px; color: #777; font-weight: bold;
+        }
+
+        h1 { margin: 0; color: var(--primary); font-size: 2em; text-transform: uppercase; letter-spacing: 1px; }
+        h2 { color: var(--primary); border-left: 5px solid var(--accent); padding-left: 15px; margin-top: 40px; font-size: 1.5em; background: #f8f9fa; padding: 10px 15px; }
+        h3 { color: var(--accent); font-size: 1.1em; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        
+        .student-info { font-size: 1em; margin-top: 15px; color: var(--secondary); }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 30px; }
+        
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; font-size: 0.9em; }
+        th, td { padding: 12px; border: 1px solid #e0e0e0; text-align: center; }
+        th { background-color: var(--secondary); color: white; font-weight: 500; }
+        tr:nth-child(even) { background-color: #fcfcfc; }
+        
+        .card { background: #ffffff; padding: 20px; border: 1px solid #eaeaea; border-radius: 6px; position: relative; }
+        
+        /* Estilo para los resultados interactivos (Naranja) */
+        .clickable-result { 
+            color: var(--result-orange); 
+            font-weight: bold; 
+            cursor: pointer; 
+            border-bottom: 2px dashed var(--result-orange);
+            padding: 2px 4px;
+            transition: 0.2s;
+            display: inline-block;
+        }
+        .clickable-result:hover { background: #fff3e0; border-radius: 4px; }
+
+        /* Modales */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(3px); }
+        .modal-content { background: white; margin: 5% auto; padding: 35px; width: 50%; border-radius: 12px; box-shadow: 0 15px 40px rgba(0,0,0,0.2); position: relative; border-top: 6px solid var(--result-orange); }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 30px; cursor: pointer; color: #999; }
+        .formula-box { background: #f1f4f9; padding: 15px; border-radius: 6px; font-family: 'Courier New', monospace; font-weight: bold; color: #2980b9; margin: 15px 0; border-left: 4px solid var(--accent); }
+
+        .chart-container { height: 450px; margin: 30px 0; background: #fff; padding: 20px; border-radius: 8px; border: 1px solid #eee; }
+        .signature-section { margin-top: 60px; padding-top: 30px; border-top: 2px dashed #eee; display: flex; justify-content: flex-end; }
+        .signature-box { text-align: center; width: 280px; }
+        .signature-line { border-bottom: 2px solid var(--primary); margin-bottom: 8px; font-family: 'Brush Script MT', cursive; font-size: 1.5em; }
+        .footer { text-align: center; font-size: 0.8em; color: #999; margin-top: 50px; border-top: 1px solid #eee; padding-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-report">
+        <div>
+            <h1>Reporte Técnico: Ensayos Mecánicos</h1>
+            <div class="student-info">
+                <strong>Responsable:</strong> Brandon Daniel Camacho Robles<br>
+                <strong>Asignatura:</strong> Mecánica de Materiales<br>
+                <strong>ID Reporte:</strong> MEC-MAT-BCR-2026-001
+            </div>
+        </div>
+        <div class="qr-placeholder">VALIDACIÓN<br>DIGITAL</div>
+    </div>
+
+    <h2>1. Propiedades de Tensión (Cálculos Interactivos)</h2>
+    <p style="margin-bottom: 20px; font-style: italic; color: #666;">Haz clic en los valores de color naranja para ver el procedimiento matemático completo.</p>
+    
+    <div class="grid">
+        <div class="card">
+            <h3>Rigidez y Elasticidad</h3>
+            <p>Módulo de Young (E): <span class="clickable-result" onclick="showProcedure('E')">12.73 GPa</span></p>
+            <p>Límite Elástico (σy): <span class="clickable-result" onclick="showProcedure('yield')">191.00 MPa</span></p>
+            <p>Resiliencia: <span class="clickable-result" onclick="showProcedure('resilience')">1.91 J/mm³</span></p>
+        </div>
+        <div class="card">
+            <h3>Resistencia y Ductilidad</h3>
+            <p>Esfuerzo Máximo (σu): <span class="clickable-result" onclick="showProcedure('uts')">356.51 MPa</span></p>
+            <p>Ductilidad (%ΔL): <span class="clickable-result" onclick="showProcedure('ductility')">12.00%</span></p>
+            <p>Reducción de Área (%RA): <span class="clickable-result" onclick="showProcedure('ra')">11.64%</span></p>
+        </div>
+    </div>
+
+    <h2>2. Datos del Ensayo de Tensión</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Carga (N)</th><th>L (mm)</th><th>σ Ing (MPa)</th><th>ε Ing</th><th>Área Inst (mm²)</th><th>σ Real (MPa)</th><th>ε Real</th>
+            </tr>
+        </thead>
+        <tbody id="tabla-datos"></tbody>
+    </table>
+
+    <h2>3. Gráfica Comparativa</h2>
+    <div class="chart-container">
+        <canvas id="tensionChart"></canvas>
+    </div>
+
+    <h2>4. Análisis de Dureza</h2>
+    <div class="grid">
+        <div class="card">
+            <h3>Dureza Brinell</h3>
+            <p>Resultado: <span class="clickable-result" onclick="showProcedure('hb')">206.5 HB</span></p>
+            <p style="font-size: 0.85em; color: #777;">F: 29420N | D: 10mm | d: 4.2mm</p>
+        </div>
+        <div class="card">
+            <h3>Dureza Rockwell</h3>
+            <p>Resultado: <span class="clickable-result" onclick="showProcedure('hrc')">40.0 HRC</span></p>
+            <p style="font-size: 0.85em; color: #777;">Escala C | h: 0.12mm | s: 0.002mm</p>
+        </div>
+    </div>
+
+    <div class="signature-section">
+        <div class="signature-box">
+            <div class="signature-line">Brandon Camacho R.</div>
+            <div style="font-size: 0.8em; color: #999;">Firma del Analista Responsable</div>
+        </div>
+    </div>
+
+    <div class="footer">© 2026 | Brandon Daniel Camacho Robles | Mecánica de Materiales</div>
+</div>
+
+<div id="procedureModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2 id="modalTitle" style="color: var(--result-orange); border: none; background: none;">Procedimiento de Cálculo</h2>
+        <div id="modalBody"></div>
+    </div>
+</div>
+
+<script>
+    const A0 = 78.54, L0 = 50.00;
+    const datosBase = [
+        {f: 0, l: 50.00}, {f: 5000, l: 50.25}, {f: 10000, l: 50.50},
+        {f: 15000, l: 51.00}, {f: 20000, l: 52.00}, {f: 25000, l: 54.00},
+        {f: 28000, l: 56.00}
+    ];
+
+    // Llenar tabla automáticamente
+    const tablaBody = document.getElementById('tabla-datos');
+    const dEng = [], dReal = [];
+    datosBase.forEach(d => {
+        const sE = (d.f / A0).toFixed(2);
+        const eE = ((d.l - L0) / L0).toFixed(3);
+        const Ai = (A0 * L0 / d.l).toFixed(2);
+        const sR = (d.f / Ai).toFixed(2);
+        const eR = Math.log(1 + parseFloat(eE)).toFixed(4);
+        tablaBody.innerHTML += `<tr><td>${d.f}</td><td>${d.l.toFixed(2)}</td><td>${sE}</td><td>${eE}</td><td>${Ai}</td><td>${sR}</td><td>${eR}</td></tr>`;
+        dEng.push({x: eE, y: sE}); dReal.push({x: eR, y: sR});
+    });
+
+    function showProcedure(type) {
+        const modal = document.getElementById('procedureModal');
+        const title = document.getElementById('modalTitle');
+        const body = document.getElementById('modalBody');
+        modal.style.display = "block";
+
+        const p = {
+            'E': {
+                t: "Módulo de Young (E)",
+                b: "Se calcula mediante la pendiente en la zona elástica lineal (entre 0 y 5,000 N).<br><div class='formula-box'>E = (σ₂ - σ₁) / (ε₂ - ε₁) = (63.66 - 0) / (0.005 - 0) = 12,732 MPa</div>Convertido a Gigapascales: <b>12.73 GPa</b>"
+            },
+            'yield': {
+                t: "Límite Elástico (σy)",
+                b: "Es el esfuerzo máximo antes de que el material pierda su proporcionalidad. Según los datos, ocurre a los 15,000 N.<br><div class='formula-box'>σy = F_limite / A₀ = 15,000 N / 78.54 mm²</div>Resultado: <b>191.00 MPa</b>"
+            },
+            'resilience': {
+                t: "Resiliencia (Ur)",
+                b: "Área bajo la curva en la zona elástica.<br><div class='formula-box'>Ur = ½ * σy * εy = 0.5 * 191.00 * 0.02</div>Resultado: <b>1.91 J/mm³</b>"
+            },
+            'uts': {
+                t: "Resistencia Máxima (σu)",
+                b: "El esfuerzo ingenieril más alto alcanzado antes de la fractura (a los 28,000 N).<br><div class='formula-box'>σu = F_max / A₀ = 28,000 N / 78.54 mm²</div>Resultado: <b>356.51 MPa</b>"
+            },
+            'ductility': {
+                t: "Porcentaje de Alargamiento (%ΔL)",
+                b: "Medida de la capacidad de deformación plástica usando la longitud final de 56mm.<br><div class='formula-box'>%ΔL = ((Lf - L₀) / L₀) * 100 = ((56 - 50) / 50) * 100</div>Resultado: <b>12.00%</b>"
+            },
+            'ra': {
+                t: "Reducción de Área (%RA)",
+                b: "Usando el diámetro final medido de 9.40 mm (Af = 69.40 mm²).<br><div class='formula-box'>%RA = ((A₀ - Af) / A₀) * 100 = ((78.54 - 69.40) / 78.54) * 100</div>Resultado: <b>11.64%</b>"
+            },
+            'hb': {
+                t: "Dureza Brinell (HB)",
+                b: "Cálculo basado en la carga y el diámetro de la huella.<br><div class='formula-box'>HB = 2P / [πD(D - √(D² - d²))] = 2(2942) / [π(10)(10 - √(100 - 17.64))]</div>Resultado: <b>206.5 HB</b>"
+            },
+            'hrc': {
+                t: "Dureza Rockwell (HRC)",
+                b: "Cálculo basado en la profundidad de penetración permanente.<br><div class='formula-box'>HRC = N - (h / s) = 100 - (0.12 / 0.002) = 100 - 60</div>Resultado: <b>40.0 HRC</b>"
+            }
+        };
+
+        title.innerText = "Procedimiento: " + p[type].t;
+        body.innerHTML = p[type].b;
+    }
+
+    function closeModal() { document.getElementById('procedureModal').style.display = "none"; }
+    window.onclick = function(e) { if(e.target.className == 'modal') closeModal(); }
+
+    new Chart(document.getElementById('tensionChart'), {
+        type: 'scatter',
+        data: {
+            datasets: [
+                { label: 'Esfuerzo Ingenieril', data: dEng, showLine: true, borderColor: '#3498db', backgroundColor: 'rgba(52, 152, 219, 0.1)', tension: 0.2 },
+                { label: 'Esfuerzo Real', data: dReal, showLine: true, borderColor: '#e74c3c', borderDash: [5, 5], tension: 0.2 }
+            ]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+    });
+</script>
+</body>
+</html>
